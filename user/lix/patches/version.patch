@@ -1,0 +1,24 @@
+diff --git a/meson.build b/meson.build
+index b7ab9f5fb..78af90876 100644
+--- a/meson.build
++++ b/meson.build
+@@ -35,7 +35,7 @@
+ project('lix', 'cpp', 'rust',
+   # NOTE: when bumping this, remember to also bump meson_version in subprojects.
+   meson_version : '>=1.9.0',
+-  version : run_command('bash', '-c', 'echo -n $(jq -r .version < ./version.json)-$VERSION_SUFFIX', check : true).stdout().strip(),
++  version : run_command('bash', '-c', 'echo -n $(jq -r .version < ./version.json)', check : true).stdout().strip(),
+   default_options : [
+     'cpp_std=c++23',
+     'rust_std=2021',
+diff --git a/version.json b/version.json
+index 7ec7a7c7f..94206a29b 100644
+--- a/version.json
++++ b/version.json
+@@ -1,5 +1,5 @@
+ {
+-    "version": "2.97.0-dev",
++    "version": "2.97.0",
+     "official_release": false,
+     "release_name": "TBD"
+ }
