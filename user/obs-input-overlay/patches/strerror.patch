@@ -1,0 +1,164 @@
+diff --git a/src/linux/shared/input_loop.c b/src/linux/shared/input_loop.c
+index 3ca69e1..b56ec49 100644
+--- a/deps/libuiohook/src/linux/shared/input_loop.c
++++ b/deps/libuiohook/src/linux/shared/input_loop.c
+@@ -84,7 +84,7 @@ static void add_device(struct libinput_device *device) {
+             close_device(&procs, fd);
+         } else {
+             logger(LOG_LEVEL_WARN, "%s [%u]: Failed to open %s to read the modifier state: %s\n",
+-                    __FUNCTION__, __LINE__, devnode, strerrorname_np(-fd));
++                    __FUNCTION__, __LINE__, devnode, strerror(-fd));
+         }
+     }
+ 
+@@ -233,7 +233,7 @@ int run_libinput(bool keyboard, bool mouse) {
+ 
+     if (stop_fd < 0) {
+         logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to create a stop notification file descriptor: %s\n",
+-                __FUNCTION__, __LINE__, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, strerror(errno));
+ 
+         libinput_unref(li);
+         udev_unref(udev);
+@@ -283,7 +283,7 @@ int run_libinput(bool keyboard, bool mouse) {
+                 }
+ 
+                 logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to poll for events: %s\n",
+-                        __FUNCTION__, __LINE__, strerrorname_np(errno));
++                        __FUNCTION__, __LINE__, strerror(errno));
+ 
+                 break;
+             }
+@@ -322,7 +322,7 @@ int stop_libinput() {
+     uint64_t value = 1;
+     if (write(stop_fd, &value, sizeof(value)) < 0) {
+         logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to write to the stop notification file descriptor: %s\n",
+-                __FUNCTION__, __LINE__, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, strerror(errno));
+ 
+         pthread_mutex_unlock(&stop_fd_mutex);
+         return UIOHOOK_ERROR_LINUX_EXEC_STOP_NOTIFICATION;
+diff --git a/src/linux/shared/uinput_helper.c b/src/linux/shared/uinput_helper.c
+index 76295e5..19a6740 100644
+--- a/deps/libuiohook/src/linux/shared/uinput_helper.c
++++ b/deps/libuiohook/src/linux/shared/uinput_helper.c
+@@ -158,7 +158,7 @@ static int create_device(uinput_device *device, const char * const application_n
+                     __FUNCTION__, __LINE__, UINPUT_PATH);
+         } else {
+             logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to open %s: %s\n",
+-                    __FUNCTION__, __LINE__, UINPUT_PATH, strerrorname_np(-fd));
++                    __FUNCTION__, __LINE__, UINPUT_PATH, strerror(-fd));
+         }
+ 
+         return UIOHOOK_ERROR_LINUX_OPEN_UINPUT;
+@@ -177,7 +177,7 @@ static int create_device(uinput_device *device, const char * const application_n
+ 
+     if (!device->configure(fd) || ioctl(fd, UI_DEV_SETUP, &setup) < 0 || ioctl(fd, UI_DEV_CREATE) < 0) {
+         logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to create the %s: %s\n",
+-                __FUNCTION__, __LINE__, device->name, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, device->name, strerror(errno));
+ 
+         close_device(&procs, fd);
+         return UIOHOOK_ERROR_LINUX_CREATE_UINPUT_DEVICE;
+@@ -198,7 +198,7 @@ static void destroy_device(uinput_device *device) {
+ 
+     if (ioctl(device->fd, UI_DEV_DESTROY) < 0) {
+         logger(LOG_LEVEL_WARN, "%s [%u]: Failed to destroy the %s: %s\n",
+-                __FUNCTION__, __LINE__, device->name, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, device->name, strerror(errno));
+     }
+ 
+     close_device(&procs, device->fd);
+@@ -213,7 +213,7 @@ static void wait_for_device(struct udev *udev, const uinput_device *device) {
+ 
+     if (ioctl(device->fd, UI_GET_SYSNAME(sizeof(sysname) - 1), sysname) < 0) {
+         logger(LOG_LEVEL_WARN, "%s [%u]: Failed to get the sys name of the %s: %s\n",
+-                __FUNCTION__, __LINE__, device->name, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, device->name, strerror(errno));
+ 
+         return;
+     }
+@@ -356,7 +356,7 @@ int post_virtual_events(virtual_device device, const virtual_event *events, size
+ 
+     if (write(devices[device].fd, input_events, size) != (ssize_t) size) {
+         logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to write to the %s: %s\n",
+-                __FUNCTION__, __LINE__, devices[device].name, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, devices[device].name, strerror(errno));
+ 
+         return UIOHOOK_ERROR_LINUX_WRITE_UINPUT;
+     }
+diff --git a/src/linux/wayland/wayland_helper.c b/src/linux/wayland/wayland_helper.c
+index 6476f04..ea37312 100644
+--- a/deps/libuiohook/src/linux/wayland/wayland_helper.c
++++ b/deps/libuiohook/src/linux/wayland/wayland_helper.c
+@@ -204,7 +204,7 @@ static void *dispatch_thread_proc(void *arg) {
+         while (wl_display_prepare_read_queue(display, queue) != 0) {
+             if (wl_display_dispatch_queue_pending(display, queue) < 0) {
+                 logger(LOG_LEVEL_WARN, "%s [%u]: Failed to dispatch the Wayland event queue: %s\n",
+-                        __FUNCTION__, __LINE__, strerrorname_np(errno));
++                        __FUNCTION__, __LINE__, strerror(errno));
+ 
+                 return NULL;
+             }
+@@ -212,7 +212,7 @@ static void *dispatch_thread_proc(void *arg) {
+ 
+         if (wl_display_flush(display) < 0 && errno != EAGAIN) {
+             logger(LOG_LEVEL_WARN, "%s [%u]: Failed to flush the Wayland display: %s\n",
+-                    __FUNCTION__, __LINE__, strerrorname_np(errno));
++                    __FUNCTION__, __LINE__, strerror(errno));
+ 
+             wl_display_cancel_read(display);
+             return NULL;
+@@ -229,7 +229,7 @@ static void *dispatch_thread_proc(void *arg) {
+             }
+ 
+             logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to poll for Wayland events: %s\n",
+-                    __FUNCTION__, __LINE__, strerrorname_np(errno));
++                    __FUNCTION__, __LINE__, strerror(errno));
+ 
+             return NULL;
+         }
+@@ -254,14 +254,14 @@ static void *dispatch_thread_proc(void *arg) {
+ 
+         if (wl_display_read_events(display) < 0) {
+             logger(LOG_LEVEL_WARN, "%s [%u]: Failed to read the Wayland events: %s\n",
+-                    __FUNCTION__, __LINE__, strerrorname_np(errno));
++                    __FUNCTION__, __LINE__, strerror(errno));
+ 
+             return NULL;
+         }
+ 
+         if (wl_display_dispatch_queue_pending(display, queue) < 0) {
+             logger(LOG_LEVEL_WARN, "%s [%u]: Failed to dispatch the Wayland event queue: %s\n",
+-                    __FUNCTION__, __LINE__, strerrorname_np(errno));
++                    __FUNCTION__, __LINE__, strerror(errno));
+ 
+             return NULL;
+         }
+@@ -275,7 +275,7 @@ static int roundtrip() {
+ 
+     if (result < 0) {
+         logger(LOG_LEVEL_WARN, "%s [%u]: The Wayland roundtrip has failed: %s\n",
+-                __FUNCTION__, __LINE__, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, strerror(errno));
+     }
+ 
+     return result;
+@@ -357,7 +357,7 @@ static void init_helper() {
+     stop_fd = eventfd(0, EFD_NONBLOCK);
+     if (stop_fd < 0) {
+         logger(LOG_LEVEL_ERROR, "%s [%u]: Failed to create a stop notification file descriptor: %s\n",
+-                __FUNCTION__, __LINE__, strerrorname_np(errno));
++                __FUNCTION__, __LINE__, strerror(errno));
+ 
+         disconnect();
+         return;
+@@ -416,7 +416,7 @@ static void wayland_helper_destroy() {
+         uint64_t value = 1;
+         if (write(stop_fd, &value, sizeof(value)) < 0) {
+             logger(LOG_LEVEL_WARN, "%s [%u]: Failed to write to the stop notification file descriptor: %s\n",
+-                    __FUNCTION__, __LINE__, strerrorname_np(errno));
++                    __FUNCTION__, __LINE__, strerror(errno));
+         }
+ 
+         pthread_join(dispatch_thread, NULL);
