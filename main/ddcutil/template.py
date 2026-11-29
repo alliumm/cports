@@ -1,5 +1,5 @@
 pkgname = "ddcutil"
-pkgver = "2.2.1"
+pkgver = "3.0.2"
 pkgrel = 0
 build_style = "gnu_configure"
 make_dir = "."
@@ -9,6 +9,8 @@ hostmakedepends = [
     "pkgconf",
 ]
 makedepends = [
+    "acl-devel",
+    "dbus-devel",
     "glib-devel",
     "jansson-devel",
     "kmod-devel",
@@ -26,7 +28,7 @@ url = "https://www.ddcutil.com"
 source = (
     f"https://github.com/rockowitz/ddcutil/archive/refs/tags/v{pkgver}.tar.gz"
 )
-sha256 = "ff8eb39b4559fcbc83de7b16834a010262dfa825938625272212fcaeefaef692"
+sha256 = "d6b2a42378233aaff6188a0a5ff9fa0e959cb95742367e2cdfa2c6a023c7fe26"
 # breaks symbols
 hardening = ["!vis"]
 # no tests
