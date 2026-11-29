@@ -1,7 +1,7 @@
 pkgname = "obs-input-overlay"
-pkgver = "5.1.0_git20251202"
-_commit = "001588dbb62b9df8ad4836ddf5253a1903e7372e"
-_libuiohook_commit = "ce96f4239e5ff7337e11f94ca5601089f82f306f"
+pkgver = "5.1.3_git20261110"
+_commit = "7d97ae9e66d9e4dd968f759fcafd447969510f23"
+_libuiohook_commit = "98b8c0bb536c9987989c6363493bb4b5da6e9ba7"
 pkgrel = 0
 build_style = "cmake"
 hostmakedepends = [
@@ -10,16 +10,18 @@ hostmakedepends = [
     "pkgconf",
 ]
 makedepends = [
+    "extra-cmake-modules",
     "libevdev-devel",
+    "libglvnd-devel",
     "libx11-devel",
     "libxinerama-devel",
     "libxt-devel",
     "libxtst-devel",
-    "mesa-devel",
     "obs-studio-devel",
     "qt6-qtbase-devel",
     "sdl3-devel",
     "simde",
+    "wayland-protocols",
 ]
 pkgdesc = "OBS plugin for input display"
 license = "GPL-2.0-only"
@@ -33,14 +35,11 @@ source_paths = [
     "deps/libuiohook",
 ]
 sha256 = [
-    "c1844eee27b91a572405d266924df474248fb9a218bc879382335899ee19fe47",
-    "ad3b9225bbb368c937f201f9880645053abe5734c5394d5466865a9f09183178",
+    "89d2ea176c8416e524cdb09051d91f71f607b0f08ffd54d33bd7bd4334f4daad",
+    "6fa362312cd363fb6d2c54d240ca495466ae2150ea3af5b97d1f5bec3ed890ef",
 ]
 hardening = ["vis", "!cfi"]
 
 
 def post_install(self):
-    # remove uiohook development files
-    self.uninstall("usr/**/*uiohook*", glob=True)
-
     self.install_license("LICENSE")
