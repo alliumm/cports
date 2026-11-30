@@ -1,0 +1,94 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4a2c404..b9ad0fb 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -26,6 +26,7 @@ add_library(obs-webkit-browser MODULE
+ target_compile_features(obs-webkit-browser PRIVATE c_std_11)
+ target_compile_features(obs-webkit-browser PRIVATE cxx_std_17)
+ target_compile_definitions(obs-webkit-browser PRIVATE _GNU_SOURCE)
++target_compile_definitions(obs-webkit-browser PRIVATE "RENDERER_PATH=\"${CMAKE_INSTALL_FULL_LIBEXECDIR}/obs-webkitgtk/obs-webkit-renderer\"")
+ target_compile_options(obs-webkit-browser PRIVATE -Wall -Wextra -Wpedantic)
+ target_include_directories(obs-webkit-browser PRIVATE "${OBS_HEADER_DIRECTORY}")
+ target_link_libraries(obs-webkit-browser PRIVATE
+@@ -60,7 +61,7 @@ set(OBS_PLUGIN_DATA_DIR "${CMAKE_INSTALL_DATADIR}/obs/obs-plugins/obs-webkit-bro
+ install(TARGETS obs-webkit-browser
+   LIBRARY DESTINATION "${OBS_PLUGIN_DIR}")
+ install(TARGETS obs-webkit-renderer
+-  RUNTIME DESTINATION "${OBS_PLUGIN_DATA_DIR}")
++  RUNTIME DESTINATION "${CMAKE_INSTALL_LIBEXECDIR}/obs-webkitgtk")
+ install(FILES data/locale/en-US.ini data/locale/ru-RU.ini
+   DESTINATION "${OBS_PLUGIN_DATA_DIR}/locale")
+ 
+diff --git a/src/docks.cpp b/src/docks.cpp
+index 441cd0d..8eb828f 100644
+--- a/src/docks.cpp
++++ b/src/docks.cpp
+@@ -408,7 +408,7 @@ private:
+ 		for (int fd : logs)
+ 			closeOnExec(fd);
+ 
+-		char *helper = obs_module_file("obs-webkit-renderer");
++		char helper[] = RENDERER_PATH;
+ 		if (!helper || access(helper, X_OK) != 0) {
+ 			for (int fd : control)
+ 				::close(fd);
+@@ -416,7 +416,6 @@ private:
+ 				::close(fd);
+ 			for (int fd : logs)
+ 				::close(fd);
+-			bfree(helper);
+ 			return startFailed(text("PanelRendererMissing"));
+ 		}
+ 
+@@ -444,7 +443,6 @@ private:
+ 		int spawnError = posix_spawn(&child, helper, &actions, &attributes, argv, environ);
+ 		posix_spawn_file_actions_destroy(&actions);
+ 		posix_spawnattr_destroy(&attributes);
+-		bfree(helper);
+ 		::close(control[1]);
+ 		::close(frames[1]);
+ 		::close(logs[1]);
+diff --git a/src/plugin.c b/src/plugin.c
+index a279e61..af3c8f8 100644
+--- a/src/plugin.c
++++ b/src/plugin.c
+@@ -334,14 +334,13 @@ static bool start_renderer_locked(struct browser_source *browser)
+ 	if (browser->renderer || (browser->shutdown_when_hidden && !browser->visible))
+ 		return true;
+ 
+-	char *helper = obs_module_file("obs-webkit-renderer");
++	char helper[] = RENDERER_PATH;
+ 	if (!helper) {
+ 		blog(LOG_ERROR, "[obs-webkit-browser] Renderer helper is missing from the plugin data directory");
+ 		return false;
+ 	}
+ 	if (access(helper, X_OK) != 0) {
+ 		blog(LOG_ERROR, "[obs-webkit-browser] Renderer is not executable: %s", helper);
+-		bfree(helper);
+ 		return false;
+ 	}
+ 
+@@ -355,7 +354,6 @@ static bool start_renderer_locked(struct browser_source *browser)
+ 		if (!owb_pulse_sink_create(&pulse_sink, pulse_error, sizeof(pulse_error))) {
+ 			blog(LOG_ERROR, "[obs-webkit-browser] Cannot create browser audio sink: %s",
+ 			     pulse_error);
+-			bfree(helper);
+ 			return false;
+ 		}
+ 	}
+@@ -477,7 +475,6 @@ static bool start_renderer_locked(struct browser_source *browser)
+ 	browser->renderer = renderer;
+ 	blog(LOG_INFO, "[obs-webkit-browser] Started %ux%u@%u renderer", browser->width,
+ 	     browser->height, browser->fps);
+-	bfree(helper);
+ 	return true;
+ 
+ fail:
+@@ -489,7 +486,6 @@ fail:
+ 		if (logs[i] >= 0)
+ 			close(logs[i]);
+ 	}
+-	bfree(helper);
+ 	if (shared != MAP_FAILED)
+ 		munmap(shared, shared_size);
+ 	if (shared_fd >= 0)
