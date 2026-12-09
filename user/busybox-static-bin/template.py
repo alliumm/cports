@@ -1,13 +1,12 @@
 pkgname = "busybox-static-bin"
 pkgver = "1.38.0"
-pkgrel = 0
+pkgrel = 5
 build_style = "makefile"
 make_build_args = ["SKIP_STRIP=y"]
 make_check_args = make_build_args
 make_check_env = {
     "SKIP_INTERNET_TESTS": "1",
     "SKIP_KNOWN_BUGS": "1",
-    # "VERBOSE": "1",
 }
 hostmakedepends = [
     "perl",
@@ -28,7 +27,7 @@ license = "GPL-2.0-only"
 url = "https://busybox.net"
 source = f"{url}/downloads/busybox-{pkgver}.tar.bz2"
 sha256 = "34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2"
-# 13 failures
+# lots of failures due to glibc/gnu coreutils assumptions
 options = ["!check"]
 
 
