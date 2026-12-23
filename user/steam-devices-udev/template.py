@@ -1,12 +1,12 @@
 pkgname = "steam-devices-udev"
-pkgver = "1.0.0.61_git20230412"
-pkgrel = 1
-_commit = "13443480a64fe8f10676606bd57da6de89f8ccb1"
+pkgver = "1.0.0.61_git20260625"
+pkgrel = 0
+_commit = "22ec85e5ff5ea2e15c56d71a41bcbef46356cd60"
 pkgdesc = "Udev rules for use with the Steam flatpak"
 license = "MIT"
 url = "https://github.com/ValveSoftware/steam-devices"
 source = f"{url}/archive/{_commit}.tar.gz"
-sha256 = "2e508acb093d1428f32c3f6b0bc836cc4a20ceef4afc92b6cdb7cf631400fd36"
+sha256 = "ca8d13d1ad744c495a10be95ab75deff27045208c5e22d799642863c1a65d0a1"
 
 
 def install(self):
