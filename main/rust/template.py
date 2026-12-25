@@ -1,6 +1,6 @@
 pkgname = "rust"
 pkgver = "1.100.1"
-pkgrel = 0
+pkgrel = 1
 _llvm_majver = 23
 hostmakedepends = [
     "cargo-bootstrap",
@@ -137,6 +137,7 @@ def configure(self):
     _tgt_spec = [f"'{tgt_profile.triplet}'"]
     if self.current_target != "custom:bootstrap":
         _tgt_spec += [
+            f"'bpfe{self.profile.endian[0]}-unknown-none'",
             "'wasm32-unknown-unknown'",
             "'wasm32-wasip1'",
             "'wasm32-wasip1-threads'",
@@ -406,6 +407,9 @@ def install(self):
     ]:
         self.log(f"unpacking {f}...")
         _untar(self, f)
+
+    self.log("unpacking bpf target...")
+    _untar(self, "rust-std", f"bpfe{self.profile.endian[0]}-unknown-none")
     # wasm shit
     self.log("unpacking wasm targets...")
     _untar(self, "rust-std", "wasm32-unknown-unknown")
@@ -444,6 +448,15 @@ def install(self):
         rlibf.unlink()
         self.mv(f, rlibf)
         f.symlink_to(rlibf.relative_to(f.parent))
+
+
+@split("bpf")
+def _(self):
+    self.pkgdesc = "BPF target"
+    self.depends = [self.parent]
+    self.options = ["!strip"]
+
+    return ["usr/lib/rustlib/bpfe*"]
 
 
 @split("wasm")
