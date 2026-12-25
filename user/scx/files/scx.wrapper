@@ -1,0 +1,11 @@
+#!/bin/sh
+if [ -f /etc/default/scx ]; then
+    . /etc/default/scx
+fi
+
+if ! mountpoint -q /sys/kernel/debug; then
+    echo "mounting debugfs"
+    mount -t debugfs none /sys/kernel/debug || exit 1
+fi
+
+exec "/usr/bin/${SCHEDULER:-scx_lavd}" $FLAGS "$@"

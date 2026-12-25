@@ -1,0 +1,13 @@
+diff --git a/rust/scx_rustsched_build/src/lib.rs b/rust/scx_rustsched_build/src/lib.rs
+index 1b70a90c0..417c15f5c 100644
+--- a/rust/scx_rustsched_build/src/lib.rs
++++ b/rust/scx_rustsched_build/src/lib.rs
+@@ -562,7 +562,7 @@ pub fn build(spec: &Spec) {
+         // unstable, which a stable compiler allows with this.
+         command
+             .env("RUSTC_BOOTSTRAP", "1")
+-            .args(["build", "--release", "--locked"])
++            .args(["build", "--release", "--offline"])
+             .args(["--manifest-path", spec.manifest, "--target", target])
+             .args(["-Z", "build-std=core"])
+             .arg("--target-dir")
