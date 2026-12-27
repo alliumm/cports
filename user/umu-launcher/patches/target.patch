@@ -1,0 +1,12 @@
+diff --git a/Makefile.in b/Makefile.in
+index 115410b..43c8901 100644
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -185,6 +185,6 @@ umu-delta: $(OBJDIR)/.build-umu-delta
+ 
+ umu-delta-install: umu-delta
+ 	$(info :: Installing delta dependencies )
+-	install -m755 $(OBJDIR)/release/libumu_delta.so $(DESTDIR)$(PYTHONDIR)/$(INSTALLDIR)/umu_delta$(PYTHON_PLATFORM_TAG)
++	install -m755 $(OBJDIR)/${CARGO_BUILD_TARGET}/release/libumu_delta.so $(DESTDIR)$(PYTHONDIR)/$(INSTALLDIR)/umu_delta$(PYTHON_PLATFORM_TAG)
+ 
+ # vim: ft=make
